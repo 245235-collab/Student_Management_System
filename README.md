@@ -15,4 +15,4 @@
 - `GET /process?mode=sequential|threaded|asyncio` — Run four simulated backend jobs
 
 ## Status Line
-Baseline release ready.
+Feature branch: CRUD API and concurrency modes added.
