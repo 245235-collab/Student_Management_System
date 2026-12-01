@@ -15,4 +15,4 @@
 - `GET /process?mode=sequential|threaded|asyncio` — Run four simulated backend jobs
 
 ## Status Line
-Baseline release ready.
+Main branch: verified department release baseline.
