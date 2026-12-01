@@ -5,8 +5,26 @@ from concurrent.futures import ThreadPoolExecutor
 import time
 from typing import Any
 
-from app.config import SIMULATED_IO_DELAY_SECONDS, VALID_PROCESS_MODES
-from app.services import calculate_grade
+SIMULATED_IO_DELAY_SECONDS: float = 2.0
+VALID_PROCESS_MODES: tuple[str, ...] = ("sequential", "threaded", "asyncio")
+DEFAULT_PROCESS_SNAPSHOT: dict[str, Any] = {
+    "student_id": 101,
+    "name": "Ayesha Khan",
+    "mark": 88.0,
+}
+
+
+def _grade_from_mark(mark: float) -> str:
+    """Calculate grade locally from a validated 0-100 mark."""
+    if mark >= 85.0:
+        return "A"
+    if mark >= 70.0:
+        return "B"
+    if mark >= 60.0:
+        return "C"
+    if mark >= 50.0:
+        return "D"
+    return "F"
 
 
 def _sync_save_sample(snapshot: dict[str, Any]) -> dict[str, Any]:
@@ -27,7 +45,7 @@ def _sync_calculate_grade(snapshot: dict[str, Any]) -> dict[str, Any]:
     return {
         "job": "calculate_grade",
         "mark": mark,
-        "grade": calculate_grade(mark),
+        "grade": _grade_from_mark(mark),
     }
 
 
@@ -68,7 +86,7 @@ async def _async_calculate_grade(snapshot: dict[str, Any]) -> dict[str, Any]:
     return {
         "job": "calculate_grade",
         "mark": mark,
-        "grade": calculate_grade(mark),
+        "grade": _grade_from_mark(mark),
     }
 
 
@@ -103,18 +121,7 @@ async def _run_all_async(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def run_process_mode(mode: str, snapshot: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Execute the four independent jobs in sequential, threaded, or asyncio mode.
-
-    Args:
-        mode: One of 'sequential', 'threaded', or 'asyncio'.
-        snapshot: Fixed input dictionary passed independently to each job.
-
-    Returns:
-        Dictionary containing mode, server-side elapsed_seconds, snapshot, and results.
-
-    Raises:
-        ValueError: If mode is not supported.
-    """
+    """Execute the four independent jobs in sequential, threaded, or asyncio mode."""
     if mode not in VALID_PROCESS_MODES:
         raise ValueError(f"Unsupported mode '{mode}'. Choose from {VALID_PROCESS_MODES}.")
 
